@@ -1,0 +1,17 @@
+services:
+  nexora:
+    image: private-cloud-nexora:phase-c1-nexora-cloud
+    environment:
+      NEXORA_UPLOAD_MAX_BYTES: ${NEXORA_UPLOAD_MAX_BYTES:-1073741824}
+      NEXORA_UPLOAD_THRESHOLD_BYTES: ${NEXORA_UPLOAD_THRESHOLD_BYTES:-104857600}
+      NEXORA_UPLOAD_CHUNK_BYTES: ${NEXORA_UPLOAD_CHUNK_BYTES:-10485760}
+      NEXORA_UPLOAD_CHUNKING: ${NEXORA_UPLOAD_CHUNKING:-true}
+
+  nginx:
+    volumes:
+      - type: bind
+        source: ./config/nginx/frontend-c1-tls.d
+        target: /etc/nginx/conf.d
+        read_only: true
+        bind:
+          create_host_path: false

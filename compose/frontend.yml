@@ -1,0 +1,43 @@
+services:
+  nexora:
+    image: private-cloud-nexora:phase-b
+    build:
+      context: .
+      dockerfile: gateway/Dockerfile
+    environment:
+      NEXORA_UPSTREAM: ${NEXORA_UPSTREAM:?Set the reachable Nextcloud HTTPS origin}
+      NEXORA_ORIGINS: ${NEXORA_ORIGINS:?Set the approved frontend HTTPS origins}
+      NEXORA_CA_FILE: /run/secrets/nexora_ca
+      NEXORA_REGISTRATION_ENABLED: ${NEXORA_REGISTRATION_ENABLED:-false}
+    secrets:
+      - nexora_ca
+    networks:
+      - cloud_frontend
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp:mode=1777,size=16m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 256m
+    cpus: 0.50
+    logging:
+      driver: local
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  nginx:
+    volumes:
+      - type: bind
+        source: ./config/nginx/frontend-tls.d
+        target: /etc/nginx/conf.d
+        read_only: true
+        bind:
+          create_host_path: false
+
+secrets:
+  nexora_ca:
+    file: ${NEXORA_CA_PEM:?Set the path to the public PEM CA certificate}

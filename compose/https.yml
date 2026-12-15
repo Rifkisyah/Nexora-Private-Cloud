@@ -1,0 +1,50 @@
+services:
+  app:
+    environment:
+      PRIVATE_CLOUD_LAN_IP: ""
+      PRIVATE_CLOUD_VPN_HOST: ${PRIVATE_CLOUD_VPN_HOST:-}
+    volumes:
+      - ./config/nextcloud/https.config.php:/var/www/html/config/https.config.php:ro
+
+  cron:
+    environment:
+      PRIVATE_CLOUD_LAN_IP: ""
+      PRIVATE_CLOUD_VPN_HOST: ${PRIVATE_CLOUD_VPN_HOST:-}
+    volumes:
+      - ./config/nextcloud/https.config.php:/var/www/html/config/https.config.php:ro
+
+  nginx:
+    environment:
+      PRIVATE_CLOUD_LAN_IP: ""
+      PRIVATE_CLOUD_VPN_HOST: ${PRIVATE_CLOUD_VPN_HOST:-}
+    ports:
+      - "127.0.0.1:8443:443"
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /run/private-cloud-tls:mode=0755
+    volumes:
+      - type: bind
+        source: ./config/nginx/tls.d
+        target: /etc/nginx/conf.d
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./config/nginx/40-private-cloud-lan.sh
+        target: /docker-entrypoint.d/40-private-cloud-lan.sh
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./secrets/tls/server.pem
+        target: /etc/nginx/tls/server.pem
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./secrets/tls/server-key.pem
+        target: /etc/nginx/tls/server-key.pem
+        read_only: true
+        bind:
+          create_host_path: false

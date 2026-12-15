@@ -3,10 +3,15 @@
 !.env.example
 
 backups/
+restic-password
+restic-password.txt
 secrets/
+.mkcert/
 data/
 logs/
 
 *.log
 *.key
 *.pem
+*.p12
+*.pfx

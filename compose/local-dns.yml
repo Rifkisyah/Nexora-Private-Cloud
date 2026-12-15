@@ -1,0 +1,48 @@
+# Apply last, after frontend-c1.yml.
+services:
+  app:
+    environment:
+      PRIVATE_CLOUD_LAN_IP: ""
+      NEXORA_LAN_PORT: ${NEXORA_LAN_PORT:-443}
+    volumes:
+      - ./config/nextcloud/local-dns.config.php:/var/www/html/config/https.config.php:ro
+
+  cron:
+    environment:
+      PRIVATE_CLOUD_LAN_IP: ""
+      NEXORA_LAN_PORT: ${NEXORA_LAN_PORT:-443}
+    volumes:
+      - ./config/nextcloud/local-dns.config.php:/var/www/html/config/https.config.php:ro
+
+  nginx:
+    environment:
+      PRIVATE_CLOUD_LAN_IP: ""
+      PRIVATE_CLOUD_VPN_HOST: ""
+      NEXORA_LAN_PORT: ${NEXORA_LAN_PORT:-443}
+    ports: !override
+      - "127.0.0.1:8080:80"
+      - "127.0.0.1:8443:443"
+    volumes:
+      - type: bind
+        source: ./secrets/tls/local-dns/server.pem
+        target: /etc/nginx/tls/server.pem
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./secrets/tls/local-dns/server-key.pem
+        target: /etc/nginx/tls/server-key.pem
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./config/nginx/local-dns-tls.d
+        target: /etc/nginx/conf.d
+        read_only: true
+        bind:
+          create_host_path: false
+
+  nexora:
+    environment:
+      NEXORA_UPSTREAM: https://nextcloud-gateway.private-cloud.invalid:8443
+      NEXORA_ORIGINS: https://localhost:8443,https://127.0.0.1:8443,https://nexora.local,https://nexora.local:8443

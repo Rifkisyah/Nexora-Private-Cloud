@@ -1,0 +1,33 @@
+services:
+  db:
+    image: ${RESTORE_DB_IMAGE:?Select the snapshot MariaDB image}
+    mem_limit: 512m
+    environment:
+      MARIADB_ROOT_PASSWORD: ${RESTORE_ROOT_PASSWORD:?Generate a test-only password}
+      MARIADB_DATABASE: nextcloud
+      MARIADB_USER: nextcloud
+      MARIADB_PASSWORD: ${RESTORE_DB_PASSWORD:?Generate a test-only password}
+    volumes:
+      - database:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  app:
+    image: ${RESTORE_APP_IMAGE:?Select the snapshot Nextcloud image}
+    mem_limit: 768m
+    volumes:
+      - files:/var/www/html
+    depends_on:
+      db:
+        condition: service_healthy
+
+networks:
+  default:
+    internal: true
+
+volumes:
+  database:
+  files:

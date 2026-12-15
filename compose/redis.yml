@@ -1,0 +1,70 @@
+x-nextcloud-cache: &nextcloud-cache
+  secrets:
+    - redis_password
+
+services:
+  redis:
+    image: redis:8.4.10-alpine
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "/usr/local/etc/redis/start.sh"]
+    mem_limit: 256m
+    networks:
+      - cloud_backend
+    secrets:
+      - redis_password
+    volumes:
+      - ./config/redis/redis.conf:/usr/local/etc/redis/redis.conf:ro
+      - ./config/redis/start.sh:/usr/local/etc/redis/start.sh:ro
+    tmpfs:
+      - /run/private-cloud:mode=0755
+      - /data
+    healthcheck:
+      test: ["CMD-SHELL", 'REDISCLI_AUTH="$$(cat /run/secrets/redis_password)" redis-cli --raw ping | grep -qx PONG']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  app:
+    <<: *nextcloud-cache
+    volumes:
+      - ./config/nextcloud/cache.config.php:/var/www/html/config/cache.config.php:ro
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - php
+        - -r
+        - |
+          $$context = stream_context_create(['http' => ['timeout' => 3]]);
+          $$body = @file_get_contents('http://127.0.0.1/status.php', false, $$context);
+          $$status = json_decode($$body === false ? '' : $$body, true);
+          exit(($$status['installed'] ?? false) && !($$status['maintenance'] ?? true)
+            && !($$status['needsDbUpgrade'] ?? true) ? 0 : 1);
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  cron:
+    <<: *nextcloud-cache
+    image: nextcloud:apache
+    restart: unless-stopped
+    entrypoint: ["/cron.sh"]
+    networks:
+      - cloud_backend
+    volumes:
+      - nextcloud_data:/var/www/html
+      - ./config/nextcloud/cache.config.php:/var/www/html/config/cache.config.php:ro
+    depends_on:
+      app:
+        condition: service_healthy
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+secrets:
+  redis_password:
+    file: ./secrets/redis_password

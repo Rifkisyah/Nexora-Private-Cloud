@@ -1,0 +1,14 @@
+services:
+  app:
+    environment:
+      PRIVATE_CLOUD_LAN_IP: ${PRIVATE_CLOUD_LAN_IP:?Set the approved Windows LAN IPv4 address}
+
+  cron:
+    environment:
+      PRIVATE_CLOUD_LAN_IP: ${PRIVATE_CLOUD_LAN_IP:?Set the approved Windows LAN IPv4 address}
+
+  nginx:
+    environment:
+      PRIVATE_CLOUD_LAN_IP: ${PRIVATE_CLOUD_LAN_IP:?Set the approved Windows LAN IPv4 address}
+    ports:
+      - "${PRIVATE_CLOUD_LAN_IP:?Set the approved Windows LAN IPv4 address}:8443:443"

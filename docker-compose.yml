@@ -11,6 +11,8 @@ services:
       MARIADB_PASSWORD: ${MYSQL_PASSWORD}
     volumes:
       - db_data:/var/lib/mysql
+    networks:
+      - cloud_backend
     healthcheck:
       test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
       interval: 10s
@@ -30,6 +32,10 @@ services:
       MYSQL_PASSWORD: ${MYSQL_PASSWORD}
     volumes:
       - nextcloud_data:/var/www/html
+    networks:
+      cloud_frontend:
+        gw_priority: 1
+      cloud_backend: {}
     depends_on:
       db:
         condition: service_healthy
@@ -37,3 +43,10 @@ services:
 volumes:
   db_data:
   nextcloud_data:
+
+networks:
+  cloud_frontend:
+    driver: bridge
+  cloud_backend:
+    driver: bridge
+    internal: true

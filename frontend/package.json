@@ -1,0 +1,38 @@
+{
+  "name": "nexora-cloud-prototype",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "^22.12.0"
+  },
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "test": "playwright test",
+    "dev:demo": "vite --mode demo --host 127.0.0.1",
+    "build:demo": "tsc --noEmit && vite build --mode demo --outDir dist-demo",
+    "test:demo": "playwright test --config playwright.demo.config.ts"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "5.2.6",
+    "@fontsource-variable/space-grotesk": "5.2.8",
+    "@tanstack/react-query": "5.90.21",
+    "lucide-react": "0.577.0",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "react-router-dom": "7.18.7",
+    "zustand": "5.0.11"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.58.2",
+    "@tailwindcss/vite": "4.2.1",
+    "@types/react": "19.2.14",
+    "@types/react-dom": "19.2.3",
+    "@vitejs/plugin-react": "5.1.4",
+    "tailwindcss": "4.2.1",
+    "typescript": "5.9.3",
+    "vite": "7.3.1"
+  }
+}

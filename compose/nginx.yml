@@ -1,0 +1,47 @@
+services:
+  app:
+    ports: !reset []
+    environment:
+      APACHE_DISABLE_REWRITE_IP: "1"
+    volumes:
+      - type: bind
+        source: ./config/nextcloud/gateway.config.php
+        target: /var/www/html/config/gateway.config.php
+        read_only: true
+        bind:
+          create_host_path: false
+
+  nginx:
+    image: nginx:1.30.9-alpine
+    restart: unless-stopped
+    networks:
+      cloud_frontend:
+        aliases:
+          - nextcloud-gateway.private-cloud.invalid
+    ports:
+      - "127.0.0.1:8080:80"
+    volumes:
+      - type: bind
+        source: ./config/nginx/nginx.conf
+        target: /etc/nginx/nginx.conf
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./config/nginx/conf.d
+        target: /etc/nginx/conf.d
+        read_only: true
+        bind:
+          create_host_path: false
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-T", "3", "-O", "/dev/null", "http://127.0.0.1:8081/healthz"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+    mem_limit: 128m
+    cpus: 0.50
+    logging:
+      driver: local
+      options:
+        max-size: "10m"
+        max-file: "3"
